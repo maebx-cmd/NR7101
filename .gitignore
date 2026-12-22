@@ -1,0 +1,10 @@
+*.xcodeproj
+build/
+Payload/
+*.ipa
+*.log
+.venv/
+pruefer
+*.pem
+App/Info.plist
+.DS_Store

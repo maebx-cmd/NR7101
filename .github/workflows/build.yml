@@ -1,0 +1,49 @@
+name: IPA bauen
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Router-Anmeldung und Neustart gegen Attrappe prüfen
+        run: |
+          set -o pipefail
+          ./pruefung/pruefen.sh 2>&1 | tee pruefung.log
+      - name: Xcode-Projekt erzeugen
+        run: brew install xcodegen && xcodegen generate
+      - name: App bauen (unsigniert)
+        run: |
+          xcodebuild -project NR7101.xcodeproj -scheme NR7101 -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > xcodebuild.log 2>&1 || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" xcodebuild.log | sort -u | head -100
+          grep -q "BUILD SUCCEEDED" xcodebuild.log
+      - name: IPA packen
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/NR7101.app Payload/
+          zip -qry NR7101.ipa Payload
+      - name: Release (direkter IPA-Download am iPhone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: NR7101 Build ${{ github.run_number }}
+          files: NR7101.ipa
+      - name: Protokoll in Branch ci-log
+        if: always()
+        run: |
+          mkdir -p /tmp/ci
+          cp pruefung.log /tmp/ci/ 2>/dev/null || true
+          grep -E "error:|warning:" xcodebuild.log 2>/dev/null | sort -u | head -200 > /tmp/ci/meldungen.txt || true
+          tail -60 xcodebuild.log > /tmp/ci/build_ende.txt 2>/dev/null || true
+          echo "${{ job.status }} · Lauf ${{ github.run_number }}" > /tmp/ci/status.txt
+          cd /tmp/ci && git init -q && git checkout -q -b ci-log && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Lauf ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-log
