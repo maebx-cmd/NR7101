@@ -1,0 +1,3 @@
+/Users/runner/work/NR7101/NR7101/App/Ablauf.swift:15:14: warning: concurrently-executed local function 'fertig' must be marked as '@Sendable'; this is an error in the Swift 6 language mode
+/Users/runner/work/NR7101/NR7101/App/RouterClient.swift:47:49: warning: 'TLSv10' was deprecated in iOS 15.0: Use tls_protocol_version_TLSv12 or tls_protocol_version_TLSv13 instead.
+2026-12-22 01:44:58.837 appintentsmetadataprocessor[1970:9655] warning: Metadata extraction skipped. No AppIntents.framework dependency found.

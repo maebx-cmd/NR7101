@@ -1,0 +1,17 @@
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /Users/runner/work/NR7101/NR7101/.venv/bin/python3.15 -m pip install --upgrade pip
+App/RouterClient.swift:47:49: warning: 'TLSv10' was deprecated in macOS 12.0: Use tls_protocol_version_TLSv12 or tls_protocol_version_TLSv13 instead.
+ 45 |         let k = URLSessionConfiguration.ephemeral
+ 46 |         k.timeoutIntervalForRequest = 15
+ 47 |         k.tlsMinimumSupportedProtocolVersion = .TLSv10   // ältere Firmware
+    |                                                 `- warning: 'TLSv10' was deprecated in macOS 12.0: Use tls_protocol_version_TLSv12 or tls_protocol_version_TLSv13 instead.
+ 48 |         k.connectionProxyDictionary = [:]
+ 49 |         http = URLSession(configuration: k, delegate: self, delegateQueue: nil)
+== Firmware: alt
+falsches Passwort -> Benutzer oder Passwort falsch
+Neustart ausgelöst
+== Firmware: neu
+falsches Passwort -> Benutzer oder Passwort falsch
+Neustart ausgelöst
+Prüfung bestanden
